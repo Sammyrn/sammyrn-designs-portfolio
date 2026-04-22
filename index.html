@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #171717;
+            --muted-color: #737373;
+            --accent-color: #2563eb;
+            --surface-color: #f5f5f5;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .text-balance { text-wrap: balance; }
+        
+        .project-card {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .project-card:hover {
+            transform: translateY(-4px);
+        }
+        .project-card:hover .project-overlay {
+            opacity: 1;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a3a3a3; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-backdrop.active .modal-content {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- ================= CONFIGURATION OBJECT ================= -->
+    <script>
+        const CONFIG = {
+            theme: {
+                background: "#ffffff",
+                text: "#171717",
+                muted: "#525252",
+                accent: "#4338ca",
+                surface: "#fafafa",
+            },
+
+            name: "Kpun Samuel",
+            role: "Graphic Design / UI & UX Design",
+            email: "kpunsamuel8@gmail.com",
+            location: "Yenagoa, Bayelsa State, Ng",
+            social: {
+                instagram: "https://instagram.com/sammy.rn",
+                // behance: "https://behance.net",
+                // linkedin: "https://linkedin.com",
+                // dribbble: "https://dribbble.com"
+            },
+
+            about: {
+                headline: "Design that speaks louder than words.",
+                bio: "I am a multidisciplinary designer specializing in brand identity, editorial layout, and digital experiences. With over 1 years of experience, I help forward-thinking brands communicate their value through clarity, restraint, and intentional typography.",
+                services: [
+                    "Brand Identity",
+                    "UI/UX Design",
+                    "Advertising and Marketing Design",
+                    "Editorial Design",
+                    "Packaging",
+                    "Digital Design"
+                ]
+            },
+
+            projects: [
+                {
+                    id: 1,
+                    title: "Restaurant flyers",
+                    category: "Advertising and Marketing",
+                    year: "2025",
+                    image: "Black Yellow Modern Minimalist Ramen Food Menu Poster.png",
+                    description: "A strategically designed flyer that aligns brand identity with core business values to drive engagement."
+                },
+                {
+                    id: 2,
+                    title: "Tribe App",
+                    category: "UI/UX Design",
+                    year: "2025",
+                    image: "file cover - 1.png",
+                    description: "This is a mobile app that allows you to track your events and activities",
+                    link: "https://www.figma.com/design/ysgSmmdeWCtCj9vl9okNMp/Triibe?node-id=1-2&t=mkgJmZdFRLovjrhx-1"
+                },
+                
+            ]
+        };
+
+        document.documentElement.style.setProperty('--bg-color', CONFIG.theme.background);
+        document.documentElement.style.setProperty('--text-color', CONFIG.theme.text);
+        document.documentElement.style.setProperty('--muted-color', CONFIG.theme.muted);
+        document.documentElement.style.setProperty('--accent-color', CONFIG.theme.accent);
+        document.documentElement.style.setProperty('--surface-color', CONFIG.theme.surface);
+    </script>
+
+    <!-- ================= PROJECT MODAL ================= -->
+    <div id="project-modal" class="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="modal-content relative bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center bg-white/90 hover:bg-neutral-100 transition-colors">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div class="aspect-square md:aspect-auto md:h-full bg-neutral-100">
+                    <img id="modal-image" src="" alt="" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8 md:p-12 flex flex-col justify-center">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span id="modal-category" class="text-xs font-semibold uppercase tracking-wider text-[var(--accent-color)] border border-[var(--accent-color)] px-3 py-1"></span>
+                        <span id="modal-year" class="text-xs font-mono text-neutral-400"></span>
+                    </div>
+                    <h2 id="modal-title" class="text-3xl md:text-4xl font-serif mb-6 leading-tight"></h2>
+                    <p id="modal-description" class="text-lg text-[var(--muted-color)] leading-relaxed mb-8"></p>
+                    
+                    <div class="border-t border-neutral-100 pt-6">
+                        <h4 class="text-sm font-semibold uppercase tracking-wider mb-3 text-[var(--text-color)]">Project Details</h4>
+                        <ul class="space-y-2 text-sm text-[var(--muted-color)]">
+                            <li class="flex items-center gap-2">
+                                <i class="ph ph-check-circle text-[var(--accent-color)]"></i>
+                                <span>Client: Confidential</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="ph ph-check-circle text-[var(--accent-color)]"></i>
+                                <span>Duration: 3 Months</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="ph ph-check-circle text-[var(--accent-color)]"></i>
+                                <span>Deliverables: Full Brand System</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-neutral-100 flex items-center gap-4">
+                        <a href="#" id="modalLink"  class="inline-flex items-center gap-2 text-sm font-medium hover:text-[var(--accent-color)] transition-colors">
+                            <i class="ph ph-arrow-right"></i>
+                            View Live Project
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= HEADER ================= -->
+    <header class="fixed top-0 w-full z-50 backdrop-blur-md bg-white/80 border-b border-neutral-100 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="#" class="text-xl font-serif font-semibold tracking-tight hover:opacity-70 transition-opacity" onclick="window.scrollTo(0,0); return false;">
+                <script>document.write(CONFIG.name)</script>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-600">
+                <a href="#work" class="hover:text-[var(--text-color)] transition-colors">Work</a>
+                <a href="#about" class="hover:text-[var(--text-color)] transition-colors">About</a>
+                <a href="#contact" class="hover:text-[var(--text-color)] transition-colors">Contact</a>
+            </nav>
+
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-neutral-600 hover:text-black">
+                <i class="ph ph-list text-2xl"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden border-t border-neutral-100 bg-white">
+            <div class="flex flex-col p-6 gap-4 text-lg font-medium text-neutral-600">
+                <a href="#work" class="hover:text-black" onclick="toggleMobileMenu()">Work</a>
+                <a href="#about" class="hover:text-black" onclick="toggleMobileMenu()">About</a>
+                <a href="#contact" class="hover:text-black" onclick="toggleMobileMenu()">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-grow pt-20">
+
+        <!-- HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-6 py-24 md:py-32 lg:py-40">
+            <div class="max-w-4xl animate-fade-in">
+                <p class="text-[var(--accent-color)] font-medium mb-4 tracking-wide uppercase text-sm" id="hero-role"></p>
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-medium leading-[1.1] mb-8 text-balance" id="hero-headline">
+                    Crafting visual <br> narratives.
+                </h1>
+                <p class="text-xl md:text-2xl text-[var(--muted-color)] max-w-2xl leading-relaxed font-light" id="hero-subtext">
+                    A design practice focused on clarity, function, and timeless aesthetics.
+                </p>
+                
+                <div class="mt-12 flex items-center gap-6">
+                    <a href="#work" class="group inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider border-b-2 border-[var(--text-color)] pb-1 hover:text-[var(--accent-color)] hover:border-[var(--accent-color)] transition-colors">
+                        View Projects
+                        <i class="ph ph-arrow-down-right group-hover:translate-x-1 group-hover:translate-y-1 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORK / PORTFOLIO GRID -->
+        <section id="work" class="max-w-7xl mx-auto px-6 py-20 border-t border-neutral-100">
+            <div class="flex items-end justify-between mb-16 animate-fade-in delay-100">
+                <h2 class="text-3xl md:text-4xl font-serif">Selected Work</h2>
+                <span class="hidden md:block text-sm text-[var(--muted-color)] font-mono" id="project-count"></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16" id="projects-grid">
+                <!-- Projects injected via JS -->
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="bg-[var(--surface-color)] py-24 md:py-32">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
+                    <div class="lg:col-span-7 animate-fade-in delay-100">
+                        <h2 class="text-3xl md:text-5xl font-serif mb-8 leading-tight" id="about-headline"></h2>
+                        <div class="space-y-6 text-lg text-[var(--muted-color)] leading-relaxed font-light" id="about-bio"></div>
+                        
+                        <div class="mt-12">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider mb-6 text-[var(--text-color)]">Services</h3>
+                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="services-list">
+                                <!-- Services injected via JS -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 animate-fade-in delay-200">
+                        <div class="aspect-[3/4] bg-neutral-200 relative overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=2000&auto=format&fit=crop" 
+                                 alt="Studio" 
+                                 class="object-cover w-full h-full grayscale hover:grayscale-0 transition-all duration-700 ease-in-out">
+                        </div>
+                        <div class="mt-6 flex items-center gap-4 text-sm text-[var(--muted-color)]">
+                            <i class="ph ph-map-pin text-lg"></i>
+                            <span id="location-text"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT / FOOTER -->
+        <footer id="contact" class="border-t border-neutral-100 pt-20 pb-10">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 mb-20">
+                    <div class="animate-fade-in delay-100">
+                        <h2 class="text-4xl md:text-6xl font-serif mb-6">Let's work together.</h2>
+                        <p class="text-lg text-[var(--muted-color)] mb-8 max-w-md">
+                            Have a project in mind? I'm currently available for freelance commissions and collaborations.
+                        </p>
+                        <a href="#" id="contact-email" class="inline-flex items-center gap-3 text-xl md:text-2xl font-medium border-b border-[var(--text-color)] pb-2 hover:text-[var(--accent-color)] hover:border-[var(--accent-color)] transition-colors">
+                            <i class="ph ph-paper-plane-tilt"></i>
+                            <span id="email-display"></span>
+                        </a>
+                    </div>
+
+                    <div class="flex flex-col justify-end items-start md:items-end animate-fade-in delay-200">
+                        <div class="flex gap-6">
+                            <a href="#" target="_blank" class="social-link w-12 h-12 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-[var(--text-color)] hover:text-white transition-all duration-300" data-platform="instagram">
+                                <i class="ph ph-instagram-logo text-xl"></i>
+                            </a>
+                            <a href="#" target="_blank" class="social-link w-12 h-12 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-[var(--text-color)] hover:text-white transition-all duration-300" data-platform="behance">
+                                <i class="ph ph-behance-logo text-xl"></i>
+                            </a>
+                            <a href="#" target="_blank" class="social-link w-12 h-12 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-[var(--text-color)] hover:text-white transition-all duration-300" data-platform="linkedin">
+                                <i class="ph ph-linkedin-logo text-xl"></i>
+                            </a>
+                            <a href="#" target="_blank" class="social-link w-12 h-12 rounded-full border border-neutral-200 flex items-center justify-center hover:bg-[var(--text-color)] hover:text-white transition-all duration-300" data-platform="dribbble">
+                                <i class="ph ph-dribbble-logo text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-neutral-100 text-sm text-[var(--muted-color)]">
+                    <p> &copy; <span id="year"></span> <span id="footer-name"></span>. All rights reserved.</p>
+                    <p class="mt-2 md:mt-0">Designed with precision.</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- Populate Static Content ---
+        document.getElementById('hero-role').textContent = CONFIG.role;
+        document.getElementById('about-headline').textContent = CONFIG.about.headline;
+        document.getElementById('about-bio').innerHTML = `<p>${CONFIG.about.bio}</p>`;
+        document.getElementById('location-text').textContent = CONFIG.location;
+        document.getElementById('email-display').textContent = CONFIG.email;
+        document.getElementById('contact-email').href = `mailto:${CONFIG.email}`;
+        document.getElementById('year').textContent = "2025";
+        document.getElementById('footer-name').textContent = CONFIG.name;
+        document.getElementById('project-count').textContent = `0${CONFIG.projects.length} Projects`;
+
+        // --- Populate Services ---
+        const servicesList = document.getElementById('services-list');
+        CONFIG.about.services.forEach(service => {
+            const li = document.createElement('li');
+            li.className = "flex items-center gap-3 text-[var(--muted-color)]";
+            li.innerHTML = `<i class="ph ph-check text-[var(--accent-color)]"></i> <span>${service}</span>`;
+            servicesList.appendChild(li);
+        });
+
+        // --- Modal Functions ---
+        const modal = document.getElementById('project-modal');
+        const modalImage = document.getElementById('modal-image');
+        const modalTitle = document.getElementById('modal-title');
+        const modalCategory = document.getElementById('modal-category');
+        const modalYear = document.getElementById('modal-year');
+        const modalLink = document.getElementById('modalLink')
+        const modalDescription = document.getElementById('modal-description');
+
+        function openModal(project) {
+            modalImage.src = project.image;
+            modalImage.alt = project.title;
+            modalTitle.textContent = project.title;
+            modalCategory.textContent = project.category;
+            modalYear.textContent = project.year;
+            modalDescription.textContent = project.description;
+            modalLink.href = project.link ? project.link : '#';
+            modalLink.target = project.link && '_blank';
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // --- Populate Projects ---
+        const projectsGrid = document.getElementById('projects-grid');
+        CONFIG.projects.forEach((project, index) => {
+            const card = document.createElement('article');
+            card.className = "project-card group cursor-pointer animate-fade-in";
+            card.style.animationDelay = `${index * 100}ms`;
+            
+            card.innerHTML = `
+                <div class="aspect-[4/3] bg-neutral-100 mb-6 overflow-hidden relative">
+                    <img src="${project.image}" alt="${project.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div class="project-overlay absolute inset-0 bg-black/40 opacity-0 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="text-white font-medium tracking-wide text-sm uppercase border border-white px-4 py-2">View Case</span>
+                    </div>
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-xl font-medium mb-1 group-hover:text-[var(--accent-color)] transition-colors">${project.title}</h3>
+                        <p class="text-sm text-[var(--muted-color)]">${project.category}</p>
+                    </div>
+                    <span class="text-sm text-neutral-400 font-mono">${project.year}</span>
+                </div>
+            `;
+            card.onclick = () => openModal(project);
+            projectsGrid.appendChild(card);
+        });
+
+        // --- Populate Social Links ---
+        document.querySelectorAll('.social-link').forEach(link => {
+            const platform = link.getAttribute('data-platform');
+            if (CONFIG.social[platform]) {
+                link.href = CONFIG.social[platform];
+            } else {
+                link.style.display = 'none';
+            }
+        });
+
+        // --- Mobile Menu Toggle ---
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileBtn.querySelector('i');
+            if (mobileMenu.classList.contains('hidden')) {
+                icon.classList.remove('ph-x');
+                icon.classList.add('ph-list');
+            } else {
+                icon.classList.remove('ph-list');
+                icon.classList.add('ph-x');
+            }
+        }
+        mobileBtn.addEventListener('click', toggleMobileMenu);
+
+        // --- Navbar Scroll Effect ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-sm');
+            } else {
+                nav.classList.remove('shadow-sm');
+            }
+        });
+    </script>
+</body>
+</html>
